@@ -54,7 +54,12 @@ nav .links a:hover,nav .links a:focus-visible{color:var(--ink)}
 .card h3{font-size:22px;margin:14px 0 4px}
 .card p{margin:0;color:var(--mute);font-size:15px}
 .lucas{background:linear-gradient(180deg,#140607 0%,#0a0a0b 100%);border-top:1px solid #2a0d10}
-.lucas .head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,220px);gap:24px;align-items:center;margin-bottom:28px}
+.serie{border:1px solid #3a1014;background:rgba(0,0,0,.35);box-shadow:0 20px 50px rgba(0,0,0,.4)}
+.lucas .head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,220px);gap:24px;align-items:center;padding:clamp(20px,3vw,36px);cursor:pointer}
+.lucas .head .btn{margin-top:20px}
+.chev{transition:transform .25s}.serie.aberta .chev{transform:rotate(180deg)}
+.eps{border-top:1px solid #2a0d10;padding:clamp(20px,3vw,36px)}
+.eps[hidden]{display:none}
 .lucas-face{width:100%;height:auto;max-width:260px;justify-self:end;aspect-ratio:1;object-fit:cover;border:1px solid #3a1014;box-shadow:0 0 50px rgba(195,20,31,.25)}
 .how{background:var(--bg2);border-top:1px solid #1f1f22}
 .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:24px}
@@ -134,11 +139,14 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:50;opa
 </div></section>
 
 <section class="band lucas" id="lucas"><div class="in">
-  <div class="head">
-    <div class="sec-head" style="margin:0"><div><h2>Minissérie Lucas</h2><p>Lucas tem 22 anos, um emprego que paga em bombons e um anúncio de dinheiro fácil na tela. Uma ficção sobre como alguém entra no golpe e o preço de ficar.</p></div></div>
+  <div class="serie" id="serie">
+  <div class="head" id="serie-head">
+    <div class="sec-head" style="margin:0"><div><span class="case-no" style="margin:0 0 6px" id="serie-n">MINISSÉRIE</span><h2>Lucas</h2><p>Lucas tem 22 anos, um emprego que paga em bombons e um anúncio de dinheiro fácil na tela. Uma ficção sobre como alguém entra no golpe e o preço de ficar.</p>
+      <button class="btn" id="serie-btn" aria-expanded="false" aria-controls="eps-lucas"><span>Ver episódios</span><svg class="chev" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="#fff" stroke-width="2.5"/></svg></button></div></div>
     <img class="lucas-face" src="img/lucas-preto.jpg" alt="Lucas, personagem da minissérie: cabelo cacheado, sardas e moletom preto com cordão vermelho" width="800" height="800">
   </div>
-  <div class="grid" id="g-lucas"></div>
+  <div class="eps" id="eps-lucas" hidden><div class="grid" id="g-lucas"></div></div>
+  </div>
 </div></section>
 
 <section class="band how" id="sobre"><div class="in">
@@ -189,6 +197,10 @@ const stat=e=>e.video||e.link?['on','Assistir agora']:e.prod?['prod','Em produç
 const card=e=>{const [c,l]=stat(e);const lk=e.lock&&!e.video&&!e.link;return `<button class="card${lk?' locked':''}" data-id="${esc(e.id)}"><div class="poster">${art(e)}${lk?'<span class="seal">CONFIDENCIAL</span><span class="red r1"></span><span class="red r2"></span>':''}<span class="lbl">${esc(e.tag)}</span>${e.fmt==='16:9'?'<span class="fmt">16:9</span>':''}<span class="st ${c}"><b></b>${l}</span><div class="play"><span><svg width="22" height="22" viewBox="0 0 24 24"><path d="M7 4l14 8-14 8z" fill="#fff"/></svg></span></div></div><span class="case-no">${esc(e.tag.replace('ARQUIVO SOMBRIO · ',''))}</span><h3>${esc(e.t)}</h3><p>${esc(e.d)}</p></button>`};
 document.getElementById('g-casos').innerHTML=casos.map(card).join('');
 document.getElementById('g-lucas').innerHTML=lucas.map(card).join('');
+const serie=document.getElementById('serie'),sbtn=document.getElementById('serie-btn'),eps=document.getElementById('eps-lucas');
+document.getElementById('serie-n').textContent='MINISSÉRIE · '+lucas.length+' EPISÓDIOS';
+const toggle=()=>{const ab=eps.hidden;eps.hidden=!ab;serie.classList.toggle('aberta',ab);sbtn.setAttribute('aria-expanded',ab);sbtn.firstChild.textContent=ab?'Fechar episódios':'Ver episódios';if(ab)eps.scrollIntoView({behavior:'smooth',block:'nearest'})};
+document.getElementById('serie-head').addEventListener('click',toggle);
 const embed=u=>{if(!u)return '';let m;
   if(m=u.match(/(?:youtube\.com\/(?:shorts\/|watch\?v=|embed\/)|youtu\.be\/)([\w-]{6,})/))return 'https://www.youtube.com/embed/'+m[1]+'?autoplay=1&rel=0';
   if(m=u.match(/tiktok\.com\/.*video\/(\d+)/))return 'https://www.tiktok.com/embed/v2/'+m[1];
