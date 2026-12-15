@@ -85,6 +85,18 @@ dialog.wide{max-width:min(96vw,1100px)}dialog.wide .dlg .media{aspect-ratio:16/9
 .dlg .media svg{position:absolute;inset:0;width:100%;height:100%}
 .dlg .empty{position:absolute;inset:auto 16px 20px;background:rgba(0,0,0,.75);padding:14px;font-size:15px}
 .dlg .meta{padding:16px}
+nav .btn.conta{min-height:38px;padding:0 16px;font-size:14px}
+.poster .st.sub b{background:var(--red)}
+.aviso{display:grid;gap:10px;justify-items:start}.aviso p{margin:0}
+.dlg.lg{padding:28px 22px 22px}.dlg.lg h3{font-size:30px;margin-bottom:6px}
+.dlg.lg .sub{margin:0 0 18px;color:var(--mute)}
+#lg-form{display:grid;gap:14px}#lg-form label{display:grid;gap:6px;font-weight:600;font-size:14px}
+#lg-form label[hidden]{display:none}
+#lg-form input{min-height:46px;padding:0 14px;background:#08080a;border:1px solid #333;color:var(--ink);font:16px Inter,sans-serif;border-radius:2px}
+#lg-form input:focus{outline:2px solid var(--gold);outline-offset:1px;border-color:transparent}
+.dlg .msg{margin:0;min-height:1.2em;color:#ff6b72;font-size:14px}.dlg .msg.ok{color:var(--gold)}
+.btn:disabled{opacity:.6;cursor:wait}
+.lg-links{display:grid;gap:4px;justify-items:start}.lg-links button{background:none;border:0;color:var(--mute);font:14px Inter,sans-serif;padding:8px 0;cursor:pointer}.lg-links button b{color:var(--ink)}.lg-links button:hover{color:var(--ink)}
 .dicas{list-style:none;margin:0 0 14px;padding:12px 14px;background:#151517;border-left:3px solid var(--gold);display:grid;gap:6px;font-size:14px;color:var(--mute)}.dicas b{color:var(--ink)}
 .dlg p.yt{margin:10px 0 0;font-size:13px}
 .ctit{position:absolute;top:7%;left:5%;border-left:4px solid var(--red);padding-left:clamp(10px,1.4vw,16px);pointer-events:none;text-shadow:0 2px 14px rgba(0,0,0,.7)}.ctit.dir{left:auto;right:8%}.ctit b{display:block;font:700 clamp(30px,5.5vw,64px)/1 Oswald,sans-serif;letter-spacing:.14em}.ctit span{display:block;margin-top:6px;font:600 clamp(11px,1.5vw,17px) Oswald,sans-serif;letter-spacing:.2em;color:#ff4a52;text-transform:uppercase}
@@ -115,6 +127,7 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:50;opa
 <nav><div class="in">
   <a class="logo" href="#topo"><i></i>ARQUIVO SOMBRIO</a>
   <div class="links"><a href="#casos">Casos</a><a href="#lucas">Minissérie Lucas</a><a href="#sobre">Sobre</a></div>
+  <button class="btn conta" id="btn-conta" type="button">Entrar</button>
 </div></nav>
 
 <header class="band hero" id="topo"><div class="in">
@@ -178,25 +191,26 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:50;opa
   <div class="meta"><h3 id="dlg-t"></h3><p id="dlg-d"></p><div id="dlg-a"></div></div>
 </div></dialog>
 
+<dialog id="login"><div class="dlg lg" style="position:relative">
+  <button class="x" id="login-x" aria-label="Fechar">×</button>
+  <form id="lg-form" novalidate>
+    <span class="case-no" style="margin:0 0 6px">ARQUIVO SOMBRIO · ASSINANTES</span>
+    <h3 id="lg-t">Entrar</h3>
+    <p id="lg-sub" class="sub"></p>
+    <label id="lg-email-w">E-mail<input id="lg-email" type="email" autocomplete="email" inputmode="email" required></label>
+    <label id="lg-senha-w">Senha<input id="lg-senha" type="password" autocomplete="current-password" minlength="6" required></label>
+    <label id="lg-senha2-w">Repita a senha<input id="lg-senha2" type="password" autocomplete="new-password" minlength="6"></label>
+    <p id="lg-msg" class="msg" role="status"></p>
+    <button class="btn" id="lg-ok" type="submit">Entrar</button>
+    <div class="lg-links" id="lg-links"></div>
+  </form>
+</div></dialog>
+
+<script src="js/supabase.js"></script>
+<script src="js/catalogo.js?v=2"></script>
 <script>
 {
-/* EPISÓDIOS — para adicionar um vídeo:
-   video: "videos/arquivo.mp4"  (arquivo enviado junto do site; toca aqui mesmo)
-   fmt:   '16:9'                (vídeo horizontal; sem isso o player é vertical 9:16)
-   link:  "https://..."         (YouTube, TikTok ou Reels; toca dentro do site quando hospedado fora do Claude) */
-const casos=[
-  {id:'caso-01',tag:'ARQUIVO SOMBRIO · EP. 01',t:'O golpe do emprego falso',d:'A vaga perfeita chegou por mensagem. Só faltava pagar uma pequena taxa.',rim:'#5fb4ff',video:'',link:''},
-  {id:'caso-02',tag:'ARQUIVO SOMBRIO · EP. 02',t:'O golpe do cartão',d:'Uma ligação do "banco", um link urgente e uma fatura que não para de crescer.',rim:'#f2c46d',video:'',link:''},
-  {id:'caso-03',tag:'ARQUIVO SOMBRIO · EP. 03',t:'A rede dos laranjas',d:'Contas emprestadas, saques rápidos e ninguém que assume o dinheiro.',rim:'#5fb4ff',video:'',link:'',prod:true},
-  {id:'caso-04',tag:'ARQUIVO SOMBRIO · EP. 04',t:'Arquivo selado',d:'Este caso ainda não pode ser aberto.',rim:'#f2c46d',video:'',link:'',lock:true},
-  {id:'caso-05',tag:'ARQUIVO SOMBRIO · EP. 05',t:'Arquivo selado',d:'Este caso ainda não pode ser aberto.',rim:'#5fb4ff',video:'',link:'',lock:true},
-  {id:'caso-06',tag:'ARQUIVO SOMBRIO · EP. 06',t:'Arquivo selado',d:'Este caso ainda não pode ser aberto.',rim:'#f2c46d',video:'',link:'',lock:true}
-];
-const lucas=[
-  {id:'lucas-01',tag:'LUCAS EP 01',t:'O arrependimento',d:'Meses de esforço, a promessa de um bônus pelo desempenho e, no fim, uma caixa de bombons. Cansado da mesma rotina, Lucas começa a olhar para outro caminho.',video:'',link:'',fmt:'16:9',card:'img/lucas-ep01-card.webp',capa:'img/lucas-ep01-capa.webp'},
-  {id:'lucas-02',tag:'LUCAS EP 02',t:'A iniciativa',d:'Lucas pesquisa, encontra um grupo e descobre que o enganado foi ele.',video:'',link:'',fmt:'16:9',card:'img/lucas-ep02-card.webp',capa:'img/lucas-ep02-capa.webp',tpos:'dir'},
-  {id:'lucas-03',tag:'LUCAS EP 03',t:'Montando a tropa',d:'Laranjas, tripeiros e um hacker chamado Theo. Agora Lucas recruta.',video:'',link:'',prod:true,fmt:'16:9',card:'img/lucas-ep03-card.webp',capa:'img/lucas-ep03-capa.webp'}
-];
+const casos=window.CASOS,lucas=window.LUCAS;   /* lista de episódios: js/catalogo.js */
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const sil=(rim,k)=>`<svg viewBox="0 0 90 160" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
 <defs><radialGradient id="r${k}" cx=".5" cy=".42" r=".7"><stop offset="0" stop-color="${rim}" stop-opacity=".28"/><stop offset="1" stop-color="#050608" stop-opacity="0"/></radialGradient></defs>
@@ -205,10 +219,10 @@ const sil=(rim,k)=>`<svg viewBox="0 0 90 160" preserveAspectRatio="xMidYMid slic
 <path d="M45 52c-9 0-15 7-15 16 0 6 3 11 7 14-12 3-22 11-26 25-2 8-2 26-2 53h72c0-27 0-45-2-53-4-14-14-22-26-25 4-3 7-8 7-14 0-9-6-16-15-16z" fill="#020203" stroke="${rim}" stroke-width=".9"/></svg>`;
 const kid=k=>`<img class="pimg" src="img/lucas-${k==='lucas-02'?'vermelho':'preto'}.jpg" alt="" loading="lazy">`;
 const art=e=>e.card?`<img class="pimg" src="${esc(e.card)}" alt="" loading="lazy">`:e.id.startsWith('lucas')?kid(e.id):sil(e.rim,e.id);
-const stat=e=>e.video||e.link?['on','Assistir agora']:e.prod?['prod','Em produção']:e.lock?['','Arquivo selado']:['','Vídeo em breve'];
-const card=e=>{const [c,l]=stat(e);const lk=e.lock&&!e.video&&!e.link;return `<button class="card${lk?' locked':''}" data-id="${esc(e.id)}"><div class="poster">${art(e)}${lk?'<span class="seal">CONFIDENCIAL</span><span class="red r1"></span><span class="red r2"></span>':''}<span class="lbl">${esc(e.tag)}</span>${e.fmt==='16:9'?'<span class="fmt">16:9</span>':''}<span class="st ${c}"><b></b>${l}</span><div class="play"><span><svg width="22" height="22" viewBox="0 0 24 24"><path d="M7 4l14 8-14 8z" fill="#fff"/></svg></span></div></div><span class="case-no">${esc(e.tag.replace('ARQUIVO SOMBRIO · ',''))}</span><h3>${esc(e.t)}</h3><p>${esc(e.d)}</p></button>`};
-document.getElementById('g-casos').innerHTML=casos.map(card).join('');
-document.getElementById('g-lucas').innerHTML=lucas.map(card).join('');
+const stat=e=>e.video||e.link?['on','Assistir agora']:e.disp?['sub','Assinantes']:e.prod?['prod','Em produção']:e.lock?['','Arquivo selado']:['','Vídeo em breve'];
+const card=e=>{const [c,l]=stat(e);const lk=e.lock&&!e.video&&!e.link&&!e.disp;return `<button class="card${lk?' locked':''}" data-id="${esc(e.id)}"><div class="poster">${art(e)}${lk?'<span class="seal">CONFIDENCIAL</span><span class="red r1"></span><span class="red r2"></span>':''}<span class="lbl">${esc(e.tag)}</span>${e.fmt==='16:9'?'<span class="fmt">16:9</span>':''}<span class="st ${c}"><b></b>${l}</span><div class="play"><span><svg width="22" height="22" viewBox="0 0 24 24"><path d="M7 4l14 8-14 8z" fill="#fff"/></svg></span></div></div><span class="case-no">${esc(e.tag.replace('ARQUIVO SOMBRIO · ',''))}</span><h3>${esc(e.t)}</h3><p>${esc(e.d)}</p></button>`};
+const render=()=>{document.getElementById('g-casos').innerHTML=casos.map(card).join('');document.getElementById('g-lucas').innerHTML=lucas.map(card).join('')};
+render();
 const serie=document.getElementById('serie'),sbtn=document.getElementById('serie-btn'),eps=document.getElementById('eps-lucas');
 document.getElementById('serie-n').textContent=lucas.length;
 const toggle=()=>{const ab=eps.hidden;eps.hidden=!ab;serie.classList.toggle('aberta',ab);sbtn.setAttribute('aria-expanded',ab);sbtn.firstChild.textContent=ab?'Fechar episódios':'Ver episódios';if(ab)eps.scrollIntoView({behavior:'smooth',block:'nearest'})};
@@ -225,6 +239,7 @@ const open=id=>{const e=all.find(x=>x.id===id);if(!e)return;
   const em=embed(e.link);dlg.classList.toggle('wide',e.fmt==='16:9'&&!!(e.video||em||e.capa));
   if(e.video){media.innerHTML='';const v=document.createElement('video');v.src=e.video;v.controls=true;v.playsInline=true;v.autoplay=true;media.append(v)}
   else if(em){media.innerHTML='';const f=document.createElement('iframe');f.src=em;f.allow='autoplay; encrypted-media; fullscreen; picture-in-picture';f.allowFullscreen=true;f.style.cssText='position:absolute;inset:0;width:100%;height:100%;border:0';media.append(f)}
+  else if(e.disp){media.innerHTML=e.capa?`<img class="pimg" src="${esc(e.capa)}" alt="" style="object-fit:contain">`:art(e);aviso(a)}
   else if(e.capa){media.innerHTML=`<img class="pimg" src="${esc(e.capa)}" alt="Capa de ${esc(e.tag)}: ${esc(e.t)}" style="object-fit:contain"><div class="ctit${e.tpos==='dir'?' dir':''}"><b>LUCAS</b><span>${esc(e.tag.replace(/^LUCAS /,''))} — ${esc(e.t)}</span></div>`;const n=document.createElement('p');n.className='nota';n.textContent=e.prod?'Este episódio está em produção. Em breve aqui.':'O vídeo deste episódio ainda não foi adicionado.';a.append(n)}
   else{media.innerHTML=art(e)+`<div class="empty">${e.link?'Este episódio está publicado fora do site.':e.prod?'Este episódio está em produção.':e.lock?'Arquivo selado. Este caso será revelado em breve.':'O vídeo deste episódio ainda não foi adicionado.'}</div>`}
   if(e.link){const l=document.createElement('a');l.className='btn';l.href=e.link;l.target='_blank';l.rel='noopener';const yt=/youtu\.?be/.test(e.link);l.textContent=yt?'Assistir no YouTube':'Assistir na plataforma';a.append(l);
@@ -239,7 +254,7 @@ dlg.addEventListener('click',ev=>{if(ev.target===dlg)close()});
 (()=>{if(!/^https?:$/.test(location.protocol))return;
   if(/[?&]v=/.test(location.search))history.replaceState(null,'',location.pathname+location.hash);
   const carregada=Date.parse(document.lastModified);
-  const checar=()=>{if(dlg.open||document.visibilityState!=='visible')return;
+  const checar=()=>{if(dlg.open||document.getElementById('login').open||document.visibilityState!=='visible')return;
     fetch(location.pathname+'?v='+Date.now(),{method:'HEAD',cache:'no-store'}).then(r=>{
       const nova=Date.parse(r.headers.get('last-modified')||'');
       if(!nova||!carregada||nova-carregada<2000||dlg.open)return;
@@ -247,6 +262,80 @@ dlg.addEventListener('click',ev=>{if(ev.target===dlg)close()});
       sessionStorage.setItem('as-v',nova);location.replace(location.pathname+'?v='+nova+location.hash)}).catch(()=>{})};
   checar();document.addEventListener('visibilitychange',checar);})();
 dlg.addEventListener('close',()=>{const v=media.querySelector('video');if(v)v.pause();media.innerHTML=''});
+
+/* ===== Assinantes: login, assinatura e limite de aparelhos (Supabase) ===== */
+const SB_URL='https://oiugfvlyxnntxwdtjhyw.supabase.co',SB_KEY='sb_publishable_G33EQxoLjSsnFp5wwh6RUg_x_TD8Sip';
+const WHATS='';            /* número do suporte no WhatsApp, só números com DDI e DDD, ex.: '5511999999999' */
+const LIMITE=2;
+const sb=window.supabase?window.supabase.createClient(SB_URL,SB_KEY):null;
+const st={user:null,acesso:null};   /* acesso: ok | sem_assinatura | limite | erro */
+const aqui=()=>location.origin+location.pathname;
+const devId=()=>{let d=localStorage.getItem('as-dev');if(!d){d=(crypto.randomUUID?crypto.randomUUID():Date.now()+'-'+Math.random().toString(36).slice(2));localStorage.setItem('as-dev',d)}return d};
+const devDesc=()=>{const u=navigator.userAgent;const so=/iPhone/.test(u)?'iPhone':/iPad/.test(u)?'iPad':/Android/.test(u)?'Android':/Windows/.test(u)?'Windows':/Mac/.test(u)?'Mac':/Linux/.test(u)?'Linux':'Outro';const nav=/Edg\//.test(u)?'Edge':/OPR\//.test(u)?'Opera':/SamsungBrowser/.test(u)?'Samsung':/CriOS|Chrome\//.test(u)?'Chrome':/FxiOS|Firefox\//.test(u)?'Firefox':/Safari\//.test(u)?'Safari':'Navegador';return so+' · '+nav};
+const zap=t=>WHATS?`<a class="btn" href="https://wa.me/${WHATS}?text=${encodeURIComponent(t)}" target="_blank" rel="noopener">Falar com o suporte no WhatsApp</a>`:'<p class="msg">Fale com o suporte para resolver.</p>';
+const TXT={
+  sem_assinatura:['Assinatura não encontrada','Este e-mail ainda não tem assinatura ativa. Se você já comprou, confira se entrou com o mesmo e-mail usado na compra.'],
+  limite:['Limite de aparelhos atingido',`Esta conta já está sendo usada em ${LIMITE} aparelhos, que é o máximo permitido. Para usar neste aparelho, fale com o suporte.`],
+  erro:['Não foi possível verificar seu acesso','Confira sua internet e tente de novo em instantes.']};
+const aviso=a=>{const n=document.createElement('div');n.className='aviso';
+  if(!st.user){n.innerHTML='<p class="nota sub">Este episódio é exclusivo para assinantes.</p><button class="btn" type="button" data-entrar>Entrar para assistir</button>'}
+  else{const [t,d]=TXT[st.acesso]||TXT.erro;n.innerHTML=`<p class="nota sub">${t}</p><p>${d}</p>`+(st.acesso==='erro'?'<button class="btn" type="button" data-tentar>Tentar de novo</button>':zap(st.acesso==='limite'?`Olá! Minha conta ${st.user.email} atingiu o limite de aparelhos no Arquivo Sombrio.`:`Olá! Comprei o Arquivo Sombrio, mas meu e-mail ${st.user.email} aparece sem assinatura.`))}
+  a.append(n)};
+const btnConta=document.getElementById('btn-conta');
+const atualizarConta=()=>{btnConta.textContent=st.user?'Minha conta':'Entrar';btnConta.classList.toggle('ghost',!!st.user)};
+const verificar=async()=>{
+  const {data:{session}}=await sb.auth.getSession();st.user=session?session.user:null;
+  all.forEach(e=>{e.link=''});
+  if(st.user){const {data,error}=await sb.rpc('acessar',{p_device:devId(),p_desc:devDesc()});
+    if(error){st.acesso='erro'}else if(data&&data.ok){st.acesso='ok';for(const [k,v] of Object.entries(data.videos||{})){const e=all.find(x=>x.id===k);if(e){e.link=v;e.disp=true}}}
+    else st.acesso=(data&&data.motivo)||'erro'}
+  else st.acesso=null;
+  atualizarConta();render()};
+const disponiveis=async()=>{const {data}=await sb.rpc('disponiveis');if(Array.isArray(data)){data.forEach(id=>{const e=all.find(x=>x.id===id);if(e)e.disp=true});render()}};
+
+/* janela de entrar / criar conta / esqueci a senha */
+const lg=document.getElementById('login'),$=id=>document.getElementById(id);
+let modo='entrar';
+const MODOS={
+  entrar:['Entrar','Use o e-mail e a senha da sua conta.','Entrar'],
+  criar:['Criar conta','Use o mesmo e-mail que você usou na compra.','Criar conta'],
+  esqueci:['Esqueci a senha','Enviamos um link para você criar uma senha nova.','Enviar link'],
+  nova:['Nova senha','Escolha sua senha nova.','Salvar senha'],
+  conta:['Minha conta','','Sair da conta']};
+const msg=(t,ok)=>{$('lg-msg').textContent=t||'';$('lg-msg').classList.toggle('ok',!!ok)};
+const abrirLogin=m=>{modo=m;const [t,sub,b]=MODOS[m];$('lg-t').textContent=t;$('lg-ok').textContent=b;msg('');
+  $('lg-email-w').hidden=m==='nova'||m==='conta';$('lg-senha-w').hidden=m==='esqueci'||m==='conta';$('lg-senha2-w').hidden=!(m==='criar'||m==='nova');
+  $('lg-senha').autocomplete=m==='entrar'?'current-password':'new-password';
+  if(m==='conta'){const [tt,dd]=st.acesso==='ok'?['Assinatura ativa','Bom episódio!']:(TXT[st.acesso]||TXT.erro);$('lg-sub').innerHTML=`<b>${esc(st.user.email)}</b><br><span class="nota sub" style="margin-top:8px">${esc(tt)}</span>${esc(dd)}`}
+  else $('lg-sub').textContent=sub;
+  $('lg-links').innerHTML=m==='entrar'?'<button type="button" data-m="criar">Primeiro acesso? <b>Criar conta</b></button><button type="button" data-m="esqueci">Esqueci a senha</button>':m==='conta'||m==='nova'?'':'<button type="button" data-m="entrar">Já tenho conta: <b>Entrar</b></button>';
+  if(dlg.open)close();if(!lg.open){try{lg.showModal()}catch(err){lg.setAttribute('open','')}}};
+const traduz=e=>{const m=(e&&e.message)||'';
+  return /Invalid login/i.test(m)?'E-mail ou senha incorretos.':/already registered|already exists/i.test(m)?'Este e-mail já tem conta. Toque em "Entrar".':/at least 6|Password should/i.test(m)?'A senha precisa ter pelo menos 6 caracteres.':/not confirmed/i.test(m)?'Confirme seu e-mail pelo link que enviamos antes de entrar.':/rate limit|too many|security purposes/i.test(m)?'Muitas tentativas seguidas. Espere alguns minutos e tente de novo.':/valid email|invalid format|Unable to validate email/i.test(m)?'Digite um e-mail válido.':/signups not allowed/i.test(m)?'Cadastro fechado no momento. Fale com o suporte.':/same.*password|different from the old/i.test(m)?'Escolha uma senha diferente da anterior.':'Algo deu errado. Tente de novo em instantes.'};
+$('lg-form').addEventListener('submit',async ev=>{ev.preventDefault();const email=$('lg-email').value.trim(),senha=$('lg-senha').value,senha2=$('lg-senha2').value,b=$('lg-ok');
+  if(!sb){msg('Não foi possível carregar o login. Recarregue a página.');return}
+  if(modo!=='nova'&&modo!=='conta'&&!/^\S+@\S+\.\S+$/.test(email)){msg('Digite um e-mail válido.');return}
+  if((modo==='entrar'||modo==='criar'||modo==='nova')&&senha.length<6){msg('A senha precisa ter pelo menos 6 caracteres.');return}
+  if((modo==='criar'||modo==='nova')&&senha!==senha2){msg('As senhas não são iguais.');return}
+  b.disabled=true;msg('Aguarde…',true);let r;
+  try{
+    if(modo==='entrar'){r=await sb.auth.signInWithPassword({email,password:senha});if(!r.error){lg.close();await verificar();if(st.acesso!=='ok')abrirLogin('conta')}}
+    else if(modo==='criar'){r=await sb.auth.signUp({email,password:senha,options:{emailRedirectTo:aqui()}});
+      if(!r.error){if(r.data.session){lg.close();await verificar();if(st.acesso!=='ok')abrirLogin('conta')}else msg('Conta criada! Enviamos um e-mail de confirmação. Abra o link do e-mail para entrar.',true)}}
+    else if(modo==='esqueci'){r=await sb.auth.resetPasswordForEmail(email,{redirectTo:aqui()});if(!r.error)msg('Se existir uma conta com esse e-mail, o link chega em alguns minutos. Confira também o spam.',true)}
+    else if(modo==='nova'){r=await sb.auth.updateUser({password:senha});if(!r.error){msg('Senha salva!',true);setTimeout(()=>{lg.close();verificar()},900)}}
+    else if(modo==='conta'){await sb.auth.signOut();lg.close();await verificar();r={}}
+    if(r&&r.error)msg(traduz(r.error))}
+  catch(err){msg(traduz(err))}
+  b.disabled=false});
+lg.addEventListener('click',ev=>{const m=ev.target.closest('[data-m]');if(m){abrirLogin(m.dataset.m);return}if(ev.target===lg)lg.close()});
+$('login-x').addEventListener('click',()=>lg.close());
+btnConta.addEventListener('click',()=>abrirLogin(st.user?'conta':'entrar'));
+document.addEventListener('click',ev=>{if(ev.target.closest('[data-entrar]'))abrirLogin('entrar');if(ev.target.closest('[data-tentar]')){close();verificar()}});
+if(sb){
+  sb.auth.onAuthStateChange(ev=>{if(ev==='PASSWORD_RECOVERY')setTimeout(()=>abrirLogin('nova'));if(ev==='SIGNED_OUT')setTimeout(verificar)});
+  disponiveis().catch(()=>{});verificar().catch(()=>{st.acesso='erro';render()});
+}
 }
 </script>
 </body>
