@@ -85,6 +85,8 @@ dialog.wide{max-width:min(96vw,1100px)}dialog.wide .dlg .media{aspect-ratio:16/9
 .dlg .media svg{position:absolute;inset:0;width:100%;height:100%}
 .dlg .empty{position:absolute;inset:auto 16px 20px;background:rgba(0,0,0,.75);padding:14px;font-size:15px}
 .dlg .meta{padding:16px}
+.dicas{list-style:none;margin:0 0 14px;padding:12px 14px;background:#151517;border-left:3px solid var(--gold);display:grid;gap:6px;font-size:14px;color:var(--mute)}.dicas b{color:var(--ink)}
+.dlg p.yt{margin:10px 0 0;font-size:13px}
 .ctit{position:absolute;top:7%;left:5%;border-left:4px solid var(--red);padding-left:clamp(10px,1.4vw,16px);pointer-events:none;text-shadow:0 2px 14px rgba(0,0,0,.7)}.ctit.dir{left:auto;right:8%}.ctit b{display:block;font:700 clamp(30px,5.5vw,64px)/1 Oswald,sans-serif;letter-spacing:.14em}.ctit span{display:block;margin-top:6px;font:600 clamp(11px,1.5vw,17px) Oswald,sans-serif;letter-spacing:.2em;color:#ff4a52;text-transform:uppercase}
 .dlg .nota{display:flex;align-items:center;gap:8px;color:var(--gold);font-weight:600;font-size:14px;margin:0}.dlg .nota::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--gold)}
 .dlg h3{font-size:24px;margin-bottom:6px}
@@ -191,7 +193,7 @@ const casos=[
   {id:'caso-06',tag:'ARQUIVO SOMBRIO · EP. 06',t:'Arquivo selado',d:'Este caso ainda não pode ser aberto.',rim:'#f2c46d',video:'',link:'',lock:true}
 ];
 const lucas=[
-  {id:'lucas-01',tag:'LUCAS EP 01',t:'O arrependimento',d:'Meses de esforço, a promessa de um bônus pelo desempenho e, no fim, uma caixa de bombons. Cansado da mesma rotina, Lucas começa a olhar para outro caminho.',video:'',link:'https://youtu.be/ZjLgKs6DvUU',fmt:'16:9',card:'img/lucas-ep01-card.webp',capa:'img/lucas-ep01-capa.webp'},
+  {id:'lucas-01',tag:'LUCAS EP 01',t:'O arrependimento',d:'Meses de esforço, a promessa de um bônus pelo desempenho e, no fim, uma caixa de bombons. Cansado da mesma rotina, Lucas começa a olhar para outro caminho.',video:'',link:'',fmt:'16:9',card:'img/lucas-ep01-card.webp',capa:'img/lucas-ep01-capa.webp'},
   {id:'lucas-02',tag:'LUCAS EP 02',t:'A iniciativa',d:'Lucas pesquisa, encontra um grupo e descobre que o enganado foi ele.',video:'',link:'',fmt:'16:9',card:'img/lucas-ep02-card.webp',capa:'img/lucas-ep02-capa.webp',tpos:'dir'},
   {id:'lucas-03',tag:'LUCAS EP 03',t:'Montando a tropa',d:'Laranjas, tripeiros e um hacker chamado Theo. Agora Lucas recruta.',video:'',link:'',prod:true,fmt:'16:9',card:'img/lucas-ep03-card.webp',capa:'img/lucas-ep03-capa.webp'}
 ];
@@ -225,7 +227,9 @@ const open=id=>{const e=all.find(x=>x.id===id);if(!e)return;
   else if(em){media.innerHTML='';const f=document.createElement('iframe');f.src=em;f.allow='autoplay; encrypted-media; fullscreen; picture-in-picture';f.allowFullscreen=true;f.style.cssText='position:absolute;inset:0;width:100%;height:100%;border:0';media.append(f)}
   else if(e.capa){media.innerHTML=`<img class="pimg" src="${esc(e.capa)}" alt="Capa de ${esc(e.tag)}: ${esc(e.t)}" style="object-fit:contain"><div class="ctit${e.tpos==='dir'?' dir':''}"><b>LUCAS</b><span>${esc(e.tag.replace(/^LUCAS /,''))} — ${esc(e.t)}</span></div>`;const n=document.createElement('p');n.className='nota';n.textContent=e.prod?'Este episódio está em produção. Em breve aqui.':'O vídeo deste episódio ainda não foi adicionado.';a.append(n)}
   else{media.innerHTML=art(e)+`<div class="empty">${e.link?'Este episódio está publicado fora do site.':e.prod?'Este episódio está em produção.':e.lock?'Arquivo selado. Este caso será revelado em breve.':'O vídeo deste episódio ainda não foi adicionado.'}</div>`}
-  if(e.link){const l=document.createElement('a');l.className='btn';l.href=e.link;l.target='_blank';l.rel='noopener';l.textContent='Assistir na plataforma';a.append(l)}
+  if(e.link){const l=document.createElement('a');l.className='btn';l.href=e.link;l.target='_blank';l.rel='noopener';const yt=/youtu\.?be/.test(e.link);l.textContent=yt?'Assistir no YouTube':'Assistir na plataforma';a.append(l);
+    if(em){const t=document.createElement('ul');t.className='dicas';t.innerHTML=(e.fmt==='16:9'?'<li><b>Vire o celular</b> para assistir em tela cheia</li>':'')+'<li><b>Use fones</b> para não perder nenhum detalhe do som</li>'+(yt?'<li><b>Desative as legendas do YouTube</b>: o vídeo já tem legendas</li>':'');a.prepend(t)}
+    if(yt){const n=document.createElement('p');n.className='yt';n.textContent='No YouTube você pode deixar seu like e se inscrever no canal.';a.append(n)}}
   try{dlg.showModal()}catch(err){dlg.setAttribute('open','')}};
 const close=()=>{const v=media.querySelector('video');if(v)v.pause();media.innerHTML='';dlg.close()};
 document.addEventListener('click',ev=>{const c=ev.target.closest('.card');if(c)open(c.dataset.id)});
