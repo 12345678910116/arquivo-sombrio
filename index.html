@@ -78,6 +78,7 @@ dialog.wide{max-width:min(96vw,1100px)}dialog.wide .dlg .media{aspect-ratio:16/9
 .dlg .media svg{position:absolute;inset:0;width:100%;height:100%}
 .dlg .empty{position:absolute;inset:auto 16px 20px;background:rgba(0,0,0,.75);padding:14px;font-size:15px}
 .dlg .meta{padding:16px}
+.dlg .nota{display:flex;align-items:center;gap:8px;color:var(--gold);font-weight:600;font-size:14px;margin:0}.dlg .nota::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--gold)}
 .dlg h3{font-size:24px;margin-bottom:6px}
 .dlg p{margin:0 0 12px;color:var(--mute)}
 .x{position:absolute;top:10px;right:10px;z-index:2;width:44px;height:44px;border-radius:50%;border:0;background:rgba(0,0,0,.7);color:#fff;font-size:22px;cursor:pointer}
@@ -183,7 +184,7 @@ const casos=[
 const lucas=[
   {id:'lucas-01',tag:'LUCAS EP 01',t:'O arrependimento',d:'Um emprego frustrante, um bônus de bombons e um anúncio que promete tudo.',video:'',link:'https://youtu.be/ZjLgKs6DvUU',fmt:'16:9'},
   {id:'lucas-02',tag:'LUCAS EP 02',t:'A iniciativa',d:'Lucas pesquisa, encontra um grupo e descobre que o enganado foi ele.',video:'',link:''},
-  {id:'lucas-03',tag:'LUCAS EP 03',t:'Montando a tropa',d:'Laranjas, tripeiros e um hacker chamado Theo. Agora Lucas recruta.',video:'',link:'',prod:true}
+  {id:'lucas-03',tag:'LUCAS EP 03',t:'Montando a tropa',d:'Laranjas, tripeiros e um hacker chamado Theo. Agora Lucas recruta.',video:'',link:'',prod:true,fmt:'16:9',card:'img/lucas-ep03-card.webp',capa:'img/lucas-ep03-capa.webp'}
 ];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const sil=(rim,k)=>`<svg viewBox="0 0 90 160" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
@@ -192,7 +193,7 @@ const sil=(rim,k)=>`<svg viewBox="0 0 90 160" preserveAspectRatio="xMidYMid slic
 <rect width="90" height="160" fill="url(#r${k})"/>
 <path d="M45 52c-9 0-15 7-15 16 0 6 3 11 7 14-12 3-22 11-26 25-2 8-2 26-2 53h72c0-27 0-45-2-53-4-14-14-22-26-25 4-3 7-8 7-14 0-9-6-16-15-16z" fill="#020203" stroke="${rim}" stroke-width=".9"/></svg>`;
 const kid=k=>`<img class="pimg" src="img/lucas-${k==='lucas-02'?'vermelho':'preto'}.jpg" alt="" loading="lazy">`;
-const art=e=>e.id.startsWith('lucas')?kid(e.id):sil(e.rim,e.id);
+const art=e=>e.card?`<img class="pimg" src="${esc(e.card)}" alt="" loading="lazy">`:e.id.startsWith('lucas')?kid(e.id):sil(e.rim,e.id);
 const stat=e=>e.video||e.link?['on','Assistir agora']:e.prod?['prod','Em produção']:e.lock?['','Arquivo selado']:['','Vídeo em breve'];
 const card=e=>{const [c,l]=stat(e);const lk=e.lock&&!e.video&&!e.link;return `<button class="card${lk?' locked':''}" data-id="${esc(e.id)}"><div class="poster">${art(e)}${lk?'<span class="seal">CONFIDENCIAL</span><span class="red r1"></span><span class="red r2"></span>':''}<span class="lbl">${esc(e.tag)}</span>${e.fmt==='16:9'?'<span class="fmt">16:9</span>':''}<span class="st ${c}"><b></b>${l}</span><div class="play"><span><svg width="22" height="22" viewBox="0 0 24 24"><path d="M7 4l14 8-14 8z" fill="#fff"/></svg></span></div></div><span class="case-no">${esc(e.tag.replace('ARQUIVO SOMBRIO · ',''))}</span><h3>${esc(e.t)}</h3><p>${esc(e.d)}</p></button>`};
 document.getElementById('g-casos').innerHTML=casos.map(card).join('');
@@ -210,9 +211,10 @@ const all=[...casos,...lucas],dlg=document.getElementById('dlg'),media=document.
 const open=id=>{const e=all.find(x=>x.id===id);if(!e)return;
   document.getElementById('dlg-t').textContent=e.t;document.getElementById('dlg-d').textContent=e.d;
   const a=document.getElementById('dlg-a');a.innerHTML='';
-  const em=embed(e.link);dlg.classList.toggle('wide',e.fmt==='16:9'&&!!(e.video||em));
+  const em=embed(e.link);dlg.classList.toggle('wide',e.fmt==='16:9'&&!!(e.video||em||e.capa));
   if(e.video){media.innerHTML='';const v=document.createElement('video');v.src=e.video;v.controls=true;v.playsInline=true;v.autoplay=true;media.append(v)}
   else if(em){media.innerHTML='';const f=document.createElement('iframe');f.src=em;f.allow='autoplay; encrypted-media; fullscreen; picture-in-picture';f.allowFullscreen=true;f.style.cssText='position:absolute;inset:0;width:100%;height:100%;border:0';media.append(f)}
+  else if(e.capa){media.innerHTML=`<img class="pimg" src="${esc(e.capa)}" alt="Capa de ${esc(e.tag)}: ${esc(e.t)}" style="object-fit:contain">`;const n=document.createElement('p');n.className='nota';n.textContent=e.prod?'Este episódio está em produção. Em breve aqui.':'O vídeo deste episódio ainda não foi adicionado.';a.append(n)}
   else{media.innerHTML=art(e)+`<div class="empty">${e.link?'Este episódio está publicado fora do site.':e.prod?'Este episódio está em produção.':e.lock?'Arquivo selado. Este caso será revelado em breve.':'O vídeo deste episódio ainda não foi adicionado.'}</div>`}
   if(e.link){const l=document.createElement('a');l.className='btn';l.href=e.link;l.target='_blank';l.rel='noopener';l.textContent='Assistir na plataforma';a.append(l)}
   try{dlg.showModal()}catch(err){dlg.setAttribute('open','')}};
