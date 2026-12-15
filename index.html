@@ -65,6 +65,8 @@ dialog{border:0;padding:0;background:transparent;max-width:min(94vw,440px);width
 dialog::backdrop{background:rgba(0,0,0,.88)}
 .dlg{background:#0d0d0f;border:1px solid #2a2a2e}
 .dlg .media{aspect-ratio:9/16;max-height:72vh;margin:0 auto;background:#000;position:relative}
+dialog.wide{max-width:min(96vw,1100px)}dialog.wide .dlg .media{aspect-ratio:16/9;max-height:78vh}
+.poster .fmt{position:absolute;top:12px;right:12px;z-index:1;background:rgba(0,0,0,.7);border:1px solid #444;padding:2px 7px;font-size:13px;font-weight:600}
 .dlg video{width:100%;height:100%;display:block;object-fit:contain;background:#000}
 .dlg .media svg{position:absolute;inset:0;width:100%;height:100%}
 .dlg .empty{position:absolute;inset:auto 16px 20px;background:rgba(0,0,0,.75);padding:14px;font-size:15px}
@@ -170,6 +172,7 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:50;opa
 {
 /* EPISÓDIOS — para adicionar um vídeo:
    video: "videos/arquivo.mp4"  (arquivo enviado junto do site; toca aqui mesmo)
+   fmt:   '16:9'                (vídeo horizontal; sem isso o player é vertical 9:16)
    link:  "https://..."         (YouTube, TikTok ou Reels; toca dentro do site quando hospedado fora do Claude) */
 const casos=[
   {id:'caso-01',tag:'ARQUIVO SOMBRIO · EP. 01',t:'O golpe do emprego falso',d:'A vaga perfeita chegou por mensagem. Só faltava pagar uma pequena taxa.',rim:'#5fb4ff',video:'',link:''},
@@ -200,7 +203,7 @@ const kid=k=>`<svg viewBox="0 0 90 160" preserveAspectRatio="xMidYMid slice" ari
 <path d="M40 109q5 ${k==='lucas-01'?-2:3} 10 0" stroke="#5a3424" stroke-width="1.4" fill="none"/></svg>`;
 const art=e=>e.id.startsWith('lucas')?kid(e.id):sil(e.rim,e.id);
 const stat=e=>e.video||e.link?['on','Assistir agora']:e.prod?['prod','Em produção']:e.lock?['','Arquivo selado']:['','Vídeo em breve'];
-const card=e=>{const [c,l]=stat(e);const lk=e.lock&&!e.video&&!e.link;return `<button class="card${lk?' locked':''}" data-id="${esc(e.id)}"><div class="poster">${art(e)}${lk?'<span class="seal">CONFIDENCIAL</span><span class="red r1"></span><span class="red r2"></span>':''}<span class="lbl">${esc(e.tag)}</span><span class="st ${c}"><b></b>${l}</span><div class="play"><span><svg width="22" height="22" viewBox="0 0 24 24"><path d="M7 4l14 8-14 8z" fill="#fff"/></svg></span></div></div><span class="case-no">${esc(e.tag.replace('ARQUIVO SOMBRIO · ',''))}</span><h3>${esc(e.t)}</h3><p>${esc(e.d)}</p></button>`};
+const card=e=>{const [c,l]=stat(e);const lk=e.lock&&!e.video&&!e.link;return `<button class="card${lk?' locked':''}" data-id="${esc(e.id)}"><div class="poster">${art(e)}${lk?'<span class="seal">CONFIDENCIAL</span><span class="red r1"></span><span class="red r2"></span>':''}<span class="lbl">${esc(e.tag)}</span>${e.fmt==='16:9'?'<span class="fmt">16:9</span>':''}<span class="st ${c}"><b></b>${l}</span><div class="play"><span><svg width="22" height="22" viewBox="0 0 24 24"><path d="M7 4l14 8-14 8z" fill="#fff"/></svg></span></div></div><span class="case-no">${esc(e.tag.replace('ARQUIVO SOMBRIO · ',''))}</span><h3>${esc(e.t)}</h3><p>${esc(e.d)}</p></button>`};
 document.getElementById('g-casos').innerHTML=casos.map(card).join('');
 document.getElementById('g-lucas').innerHTML=lucas.map(card).join('');
 const embed=u=>{if(!u)return '';let m;
@@ -212,7 +215,7 @@ const all=[...casos,...lucas],dlg=document.getElementById('dlg'),media=document.
 const open=id=>{const e=all.find(x=>x.id===id);if(!e)return;
   document.getElementById('dlg-t').textContent=e.t;document.getElementById('dlg-d').textContent=e.d;
   const a=document.getElementById('dlg-a');a.innerHTML='';
-  const em=embed(e.link);
+  const em=embed(e.link);dlg.classList.toggle('wide',e.fmt==='16:9'&&!!(e.video||em));
   if(e.video){media.innerHTML='';const v=document.createElement('video');v.src=e.video;v.controls=true;v.playsInline=true;v.autoplay=true;media.append(v)}
   else if(em){media.innerHTML='';const f=document.createElement('iframe');f.src=em;f.allow='autoplay; encrypted-media; fullscreen; picture-in-picture';f.allowFullscreen=true;f.style.cssText='position:absolute;inset:0;width:100%;height:100%;border:0';media.append(f)}
   else{media.innerHTML=art(e)+`<div class="empty">${e.link?'Este episódio está publicado fora do site.':e.prod?'Este episódio está em produção.':e.lock?'Arquivo selado. Este caso será revelado em breve.':'O vídeo deste episódio ainda não foi adicionado.'}</div>`}
