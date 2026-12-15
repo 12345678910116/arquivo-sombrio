@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Compra confirmada · Arquivo Sombrio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@600;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--ink:#f4f2ef;--mute:#a9a5a0;--red:#c3141f;--gold:#f2c46d}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(120% 70% at 50% 0%,#2a0a0d 0%,#0a0a0b 60%);color:var(--ink);font:17px/1.55 Inter,system-ui,sans-serif;display:grid;place-items:center;padding:32px 18px}
+main{max-width:520px;width:100%}
+.k{font:600 15px Oswald,sans-serif;letter-spacing:.18em;color:#ff4a52}
+h1{font:700 clamp(36px,9vw,54px)/1.02 Oswald,sans-serif;margin:8px 0 14px;border-left:6px solid var(--red);padding-left:14px}
+p{color:#d9d4cf;margin:0 0 22px}
+ol{list-style:none;margin:0 0 26px;padding:0;display:grid;gap:12px;counter-reset:p}
+li{counter-increment:p;display:grid;grid-template-columns:40px 1fr;gap:12px;align-items:start;background:#121214;border:1px solid #2a2a2e;padding:14px}
+li::before{content:counter(p);width:40px;height:40px;display:grid;place-items:center;background:var(--red);font:700 20px Oswald,sans-serif}
+li b{display:block;color:var(--ink)}li span{color:var(--mute);font-size:15px}
+.btn{display:flex;align-items:center;justify-content:center;min-height:50px;background:var(--red);color:#fff;font:600 17px Inter,sans-serif;text-decoration:none;border-radius:2px}
+.btn:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+small{display:block;margin-top:18px;color:var(--mute);font-size:14px}
+</style>
+</head>
+<body>
+<main>
+  <span class="k">ARQUIVO SOMBRIO</span>
+  <h1>Compra confirmada!</h1>
+  <p>Obrigado por assinar. Seu acesso é liberado assim que o pagamento é aprovado.</p>
+  <ol>
+    <li><div><b>Abra seu e-mail</b><span>Procure a mensagem "Seu acesso ao Arquivo Sombrio está liberado". Olhe também o spam e a aba Promoções.</span></div></li>
+    <li><div><b>Toque em "Criar minha senha"</b><span>Escolha uma senha. Ela serve para entrar nas próximas vezes.</span></div></li>
+    <li><div><b>Pronto, é só assistir</b><span>Sua conta funciona em até 2 aparelhos.</span></div></li>
+  </ol>
+  <a class="btn" href="./">Ir para o Arquivo Sombrio</a>
+  <small>Pagou com Pix ou boleto? O e-mail chega quando o banco confirmar o pagamento: no Pix leva poucos minutos, no boleto até 3 dias úteis. Já tinha conta? É só entrar no site com seu e-mail e senha.</small>
+</main>
+</body>
+</html>

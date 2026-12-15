@@ -102,7 +102,9 @@ begin
         from assinantes a left join auth.users u on lower(u.email) = lower(a.email)) x),
     'bloqueios', (select coalesce(jsonb_agg(b order by b.criado_em desc), '[]'::jsonb) from (
         select id, email, descricao, criado_em from bloqueios where not resolvido) b),
-    'videos', (select coalesce(jsonb_object_agg(episodio, link), '{}'::jsonb) from videos));
+    'videos', (select coalesce(jsonb_object_agg(episodio, link), '{}'::jsonb) from videos),
+    'eventos', (select coalesce(jsonb_agg(e order by e.recebido_em desc), '[]'::jsonb) from (
+        select recebido_em, evento, email, acao from eventos_kiwify order by recebido_em desc limit 15) e));
 end $$;
 
 create or replace function public.admin_assinante(p_email text, p_ativo boolean, p_obs text default null)
@@ -159,3 +161,14 @@ grant execute on function public.admin_assinante(text, boolean, text) to authent
 grant execute on function public.admin_remover(text) to authenticated;
 grant execute on function public.admin_liberar(text) to authenticated;
 grant execute on function public.admin_video(text, text) to authenticated;
+
+-- ===== Kiwify: registro dos avisos de compra (para conferir se está chegando) =====
+create table if not exists public.eventos_kiwify (
+  id bigserial primary key,
+  recebido_em timestamptz not null default now(),
+  evento text,
+  email text,
+  acao text,
+  dados jsonb
+);
+alter table public.eventos_kiwify enable row level security;

@@ -267,6 +267,7 @@ dlg.addEventListener('close',()=>{const v=media.querySelector('video');if(v)v.pa
 const SB_URL='https://oiugfvlyxnntxwdtjhyw.supabase.co',SB_KEY='sb_publishable_G33EQxoLjSsnFp5wwh6RUg_x_TD8Sip';
 const WHATS='';            /* número do suporte no WhatsApp, só números com DDI e DDD, ex.: '5511999999999' */
 const LIMITE=2;
+const tipoLink=new URLSearchParams(location.hash.slice(1)).get('type');   /* invite = veio do e-mail de acesso liberado */
 const sb=window.supabase?window.supabase.createClient(SB_URL,SB_KEY):null;
 const st={user:null,acesso:null};   /* acesso: ok | sem_assinatura | limite | erro */
 const aqui=()=>location.origin+location.pathname;
@@ -301,29 +302,30 @@ const MODOS={
   criar:['Criar conta','Use o mesmo e-mail que você usou na compra.','Criar conta'],
   esqueci:['Esqueci a senha','Enviamos um link para você criar uma senha nova.','Enviar link'],
   nova:['Nova senha','Escolha sua senha nova.','Salvar senha'],
+  convite:['Crie sua senha','Seu acesso está liberado! Escolha uma senha para entrar das próximas vezes.','Salvar e assistir'],
   conta:['Minha conta','','Sair da conta']};
 const msg=(t,ok)=>{$('lg-msg').textContent=t||'';$('lg-msg').classList.toggle('ok',!!ok)};
 const abrirLogin=m=>{modo=m;const [t,sub,b]=MODOS[m];$('lg-t').textContent=t;$('lg-ok').textContent=b;msg('');
-  $('lg-email-w').hidden=m==='nova'||m==='conta';$('lg-senha-w').hidden=m==='esqueci'||m==='conta';$('lg-senha2-w').hidden=!(m==='criar'||m==='nova');
+  $('lg-email-w').hidden=m==='nova'||m==='convite'||m==='conta';$('lg-senha-w').hidden=m==='esqueci'||m==='conta';$('lg-senha2-w').hidden=!(m==='criar'||m==='nova'||m==='convite');
   $('lg-senha').autocomplete=m==='entrar'?'current-password':'new-password';
   if(m==='conta'){const [tt,dd]=st.acesso==='ok'?['Assinatura ativa','Bom episódio!']:(TXT[st.acesso]||TXT.erro);$('lg-sub').innerHTML=`<b>${esc(st.user.email)}</b><br><span class="nota sub" style="margin-top:8px">${esc(tt)}</span>${esc(dd)}`}
   else $('lg-sub').textContent=sub;
-  $('lg-links').innerHTML=m==='entrar'?'<button type="button" data-m="criar">Primeiro acesso? <b>Criar conta</b></button><button type="button" data-m="esqueci">Esqueci a senha</button>':m==='conta'||m==='nova'?'':'<button type="button" data-m="entrar">Já tenho conta: <b>Entrar</b></button>';
+  $('lg-links').innerHTML=m==='convite'?'':m==='entrar'?'<button type="button" data-m="criar">Primeiro acesso? <b>Criar conta</b></button><button type="button" data-m="esqueci">Esqueci a senha</button>':m==='conta'||m==='nova'?'':'<button type="button" data-m="entrar">Já tenho conta: <b>Entrar</b></button>';
   if(dlg.open)close();if(!lg.open){try{lg.showModal()}catch(err){lg.setAttribute('open','')}}};
 const traduz=e=>{const m=(e&&e.message)||'';
   return /Invalid login/i.test(m)?'E-mail ou senha incorretos.':/already registered|already exists/i.test(m)?'Este e-mail já tem conta. Toque em "Entrar".':/at least 6|Password should/i.test(m)?'A senha precisa ter pelo menos 6 caracteres.':/not confirmed/i.test(m)?'Confirme seu e-mail pelo link que enviamos antes de entrar.':/rate limit|too many|security purposes/i.test(m)?'Muitas tentativas seguidas. Espere alguns minutos e tente de novo.':/valid email|invalid format|Unable to validate email/i.test(m)?'Digite um e-mail válido.':/signups not allowed/i.test(m)?'Cadastro fechado no momento. Fale com o suporte.':/same.*password|different from the old/i.test(m)?'Escolha uma senha diferente da anterior.':'Algo deu errado. Tente de novo em instantes.'};
 $('lg-form').addEventListener('submit',async ev=>{ev.preventDefault();const email=$('lg-email').value.trim(),senha=$('lg-senha').value,senha2=$('lg-senha2').value,b=$('lg-ok');
   if(!sb){msg('Não foi possível carregar o login. Recarregue a página.');return}
-  if(modo!=='nova'&&modo!=='conta'&&!/^\S+@\S+\.\S+$/.test(email)){msg('Digite um e-mail válido.');return}
-  if((modo==='entrar'||modo==='criar'||modo==='nova')&&senha.length<6){msg('A senha precisa ter pelo menos 6 caracteres.');return}
-  if((modo==='criar'||modo==='nova')&&senha!==senha2){msg('As senhas não são iguais.');return}
+  if(modo!=='nova'&&modo!=='convite'&&modo!=='conta'&&!/^\S+@\S+\.\S+$/.test(email)){msg('Digite um e-mail válido.');return}
+  if((modo==='entrar'||modo==='criar'||modo==='nova'||modo==='convite')&&senha.length<6){msg('A senha precisa ter pelo menos 6 caracteres.');return}
+  if((modo==='criar'||modo==='nova'||modo==='convite')&&senha!==senha2){msg('As senhas não são iguais.');return}
   b.disabled=true;msg('Aguarde…',true);let r;
   try{
     if(modo==='entrar'){r=await sb.auth.signInWithPassword({email,password:senha});if(!r.error){lg.close();await verificar();if(st.acesso!=='ok')abrirLogin('conta')}}
     else if(modo==='criar'){r=await sb.auth.signUp({email,password:senha,options:{emailRedirectTo:aqui()}});
       if(!r.error){if(r.data.session){lg.close();await verificar();if(st.acesso!=='ok')abrirLogin('conta')}else msg('Conta criada! Enviamos um e-mail de confirmação. Abra o link do e-mail para entrar.',true)}}
     else if(modo==='esqueci'){r=await sb.auth.resetPasswordForEmail(email,{redirectTo:aqui()});if(!r.error)msg('Se existir uma conta com esse e-mail, o link chega em alguns minutos. Confira também o spam.',true)}
-    else if(modo==='nova'){r=await sb.auth.updateUser({password:senha});if(!r.error){msg('Senha salva!',true);setTimeout(()=>{lg.close();verificar()},900)}}
+    else if(modo==='nova'||modo==='convite'){r=await sb.auth.updateUser({password:senha});if(!r.error){msg('Senha salva!',true);setTimeout(()=>{lg.close();verificar()},900)}}
     else if(modo==='conta'){await sb.auth.signOut();lg.close();await verificar();r={}}
     if(r&&r.error)msg(traduz(r.error))}
   catch(err){msg(traduz(err))}
@@ -334,7 +336,7 @@ btnConta.addEventListener('click',()=>abrirLogin(st.user?'conta':'entrar'));
 document.addEventListener('click',ev=>{if(ev.target.closest('[data-entrar]'))abrirLogin('entrar');if(ev.target.closest('[data-tentar]')){close();verificar()}});
 if(sb){
   sb.auth.onAuthStateChange(ev=>{if(ev==='PASSWORD_RECOVERY')setTimeout(()=>abrirLogin('nova'));if(ev==='SIGNED_OUT')setTimeout(verificar)});
-  disponiveis().catch(()=>{});verificar().catch(()=>{st.acesso='erro';render()});
+  disponiveis().catch(()=>{});verificar().then(()=>{if(tipoLink==='invite'&&st.user)abrirLogin('convite')}).catch(()=>{st.acesso='erro';render()});
 }
 }
 </script>

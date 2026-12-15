@@ -82,6 +82,12 @@ label{display:grid;gap:6px;font-weight:600;font-size:14px}
   </section>
 
   <section>
+    <h2>Avisos da Kiwify</h2>
+    <p>Os últimos avisos que a Kiwify mandou. Compra aprovada libera o acesso e manda o e-mail "crie sua senha" sozinho; reembolso, chargeback e cancelamento cortam o acesso.</p>
+    <div class="lista" id="l-evt"></div>
+  </section>
+
+  <section>
     <h2>Vídeos dos episódios</h2>
     <p>Cole o link do YouTube (não listado) de cada episódio e salve. Só assinantes recebem o link. Deixe vazio e salve para tirar o vídeo.</p>
     <div class="lista" id="l-vid"></div>
@@ -107,6 +113,7 @@ async function carregar(){
   $('n-ass').textContent=ass.filter(a=>a.ativo).length;$('n-blq').textContent=blq.length;$('n-vid').textContent=Object.keys(vid).length;
   $('l-blq').innerHTML=blq.length?blq.map(b=>`<div class="item"><div class="info"><b>${esc(b.email)}</b><span>Tentou entrar em: ${esc(b.descricao||'aparelho desconhecido')} · ${data(b.criado_em)}</span></div><div class="acoes"><button class="btn sm" data-liberar="${esc(b.email)}">Liberar aparelhos</button></div></div>`).join(''):'<p class="vazio">Nenhum bloqueio. Tudo certo!</p>';
   $('l-ass').innerHTML=ass.length?ass.map(a=>`<div class="item"><div class="info"><b>${esc(a.email)}</b><span>${a.ativo?'<span class="tag ok">ATIVO</span>':'<span class="tag no">DESATIVADO</span>'}${a.tem_conta?'<span class="tag">conta criada</span>':'<span class="tag wa">ainda não criou a conta</span>'}<span class="tag">${a.aparelhos}/2 aparelhos</span>${a.obs?esc(a.obs)+' · ':''}desde ${data(a.criado_em)}</span></div><div class="acoes">${a.aparelhos>0?`<button class="btn ghost sm" data-liberar="${esc(a.email)}">Zerar aparelhos</button>`:''}<button class="btn ghost sm" data-ativo="${esc(a.email)}" data-v="${a.ativo?0:1}">${a.ativo?'Desativar':'Ativar'}</button><button class="btn ghost sm" data-remover="${esc(a.email)}">Remover</button></div></div>`).join(''):'<p class="vazio">Nenhum assinante ainda.</p>';
+  const ev=p.eventos||[];$('l-evt').innerHTML=ev.length?ev.map(e=>{const a=e.acao||'';const c=/desativado|erro|falhou/.test(a)?' no':/ativado/.test(a)?' ok':'';return `<div class="item"><div class="info"><b>${esc(e.email||'(sem e-mail)')}</b><span><span class="tag${c}">${esc(a)}</span>${esc(e.evento||'')} · ${data(e.recebido_em)}</span></div></div>`}).join(''):'<p class="vazio">Nenhum aviso recebido ainda.</p>';
   $('l-vid').innerHTML=eps.map(e=>`<form class="ep" data-ep="${esc(e.id)}"><div class="t"><b>${esc(e.tag)} · ${esc(e.t)}</b><span>${vid[e.id]?'<span class="tag ok">COM VÍDEO</span>':'<span class="tag">sem vídeo</span>'}</span></div><div class="row"><label style="flex:1 1 260px">Link do vídeo<input name="link" type="url" inputmode="url" placeholder="https://youtu.be/..." value="${esc(vid[e.id]||'')}"></label><button class="btn sm" type="submit">Salvar</button></div><p class="msg"></p></form>`).join('');
 }
 
