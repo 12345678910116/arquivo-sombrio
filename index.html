@@ -55,7 +55,7 @@ nav .links a:hover,nav .links a:focus-visible{color:var(--ink)}
 .card p{margin:0;color:var(--mute);font-size:15px}
 .lucas{background:linear-gradient(180deg,#140607 0%,#0a0a0b 100%);border-top:1px solid #2a0d10}
 .lucas .head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,220px);gap:24px;align-items:center;margin-bottom:28px}
-.lucas-face{width:100%;max-width:260px;justify-self:end;aspect-ratio:1;object-fit:cover;border:1px solid #3a1014;box-shadow:0 0 50px rgba(195,20,31,.25)}
+.lucas-face{width:100%;height:auto;max-width:260px;justify-self:end;aspect-ratio:1;object-fit:cover;border:1px solid #3a1014;box-shadow:0 0 50px rgba(195,20,31,.25)}
 .how{background:var(--bg2);border-top:1px solid #1f1f22}
 .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:24px}
 .steps div{border-top:3px solid var(--red);padding-top:14px}
@@ -208,7 +208,7 @@ const close=()=>{const v=media.querySelector('video');if(v)v.pause();media.inner
 document.addEventListener('click',ev=>{const c=ev.target.closest('.card');if(c)open(c.dataset.id)});
 document.getElementById('dlg-x').addEventListener('click',close);
 dlg.addEventListener('click',ev=>{if(ev.target===dlg)close()});
-dlg.addEventListener('close',()=>{const v=media.querySelector('video');if(v)v.pause()});
+dlg.addEventListener('close',()=>{const v=media.querySelector('video');if(v)v.pause();media.innerHTML=''});
 }
 </script>
 </body>
