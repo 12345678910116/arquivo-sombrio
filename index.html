@@ -78,6 +78,7 @@ dialog.wide{max-width:min(96vw,1100px)}dialog.wide .dlg .media{aspect-ratio:16/9
 .dlg .media svg{position:absolute;inset:0;width:100%;height:100%}
 .dlg .empty{position:absolute;inset:auto 16px 20px;background:rgba(0,0,0,.75);padding:14px;font-size:15px}
 .dlg .meta{padding:16px}
+.ctit{position:absolute;top:7%;left:5%;border-left:4px solid var(--red);padding-left:clamp(10px,1.4vw,16px);pointer-events:none;text-shadow:0 2px 14px rgba(0,0,0,.7)}.ctit b{display:block;font:700 clamp(30px,5.5vw,64px)/1 Oswald,sans-serif;letter-spacing:.14em}.ctit span{display:block;margin-top:6px;font:600 clamp(11px,1.5vw,17px) Oswald,sans-serif;letter-spacing:.2em;color:#ff4a52;text-transform:uppercase}
 .dlg .nota{display:flex;align-items:center;gap:8px;color:var(--gold);font-weight:600;font-size:14px;margin:0}.dlg .nota::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--gold)}
 .dlg h3{font-size:24px;margin-bottom:6px}
 .dlg p{margin:0 0 12px;color:var(--mute)}
@@ -214,7 +215,7 @@ const open=id=>{const e=all.find(x=>x.id===id);if(!e)return;
   const em=embed(e.link);dlg.classList.toggle('wide',e.fmt==='16:9'&&!!(e.video||em||e.capa));
   if(e.video){media.innerHTML='';const v=document.createElement('video');v.src=e.video;v.controls=true;v.playsInline=true;v.autoplay=true;media.append(v)}
   else if(em){media.innerHTML='';const f=document.createElement('iframe');f.src=em;f.allow='autoplay; encrypted-media; fullscreen; picture-in-picture';f.allowFullscreen=true;f.style.cssText='position:absolute;inset:0;width:100%;height:100%;border:0';media.append(f)}
-  else if(e.capa){media.innerHTML=`<img class="pimg" src="${esc(e.capa)}" alt="Capa de ${esc(e.tag)}: ${esc(e.t)}" style="object-fit:contain">`;const n=document.createElement('p');n.className='nota';n.textContent=e.prod?'Este episódio está em produção. Em breve aqui.':'O vídeo deste episódio ainda não foi adicionado.';a.append(n)}
+  else if(e.capa){media.innerHTML=`<img class="pimg" src="${esc(e.capa)}" alt="Capa de ${esc(e.tag)}: ${esc(e.t)}" style="object-fit:contain"><div class="ctit"><b>LUCAS</b><span>${esc(e.tag.replace(/^LUCAS /,''))} — ${esc(e.t)}</span></div>`;const n=document.createElement('p');n.className='nota';n.textContent=e.prod?'Este episódio está em produção. Em breve aqui.':'O vídeo deste episódio ainda não foi adicionado.';a.append(n)}
   else{media.innerHTML=art(e)+`<div class="empty">${e.link?'Este episódio está publicado fora do site.':e.prod?'Este episódio está em produção.':e.lock?'Arquivo selado. Este caso será revelado em breve.':'O vídeo deste episódio ainda não foi adicionado.'}</div>`}
   if(e.link){const l=document.createElement('a');l.className='btn';l.href=e.link;l.target='_blank';l.rel='noopener';l.textContent='Assistir na plataforma';a.append(l)}
   try{dlg.showModal()}catch(err){dlg.setAttribute('open','')}};
